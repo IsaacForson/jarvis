@@ -46,6 +46,26 @@ patterns (e.g. `rm -rf /`) are refused outright. Configure in `config.yaml`.
 
 ## Setup
 
+### Quick install (new Mac)
+
+On a fresh machine, clone the repo and run the bootstrapper. It installs Python
+3.11 (via Homebrew if needed), the Python deps, the wake-word models, and builds
+the clickable `~/Applications/Jarvis.app` — then prints the optional extras.
+
+```bash
+git clone <your-repo-url> Jarvis
+cd Jarvis
+./install.sh
+```
+
+When it finishes, grant the macOS permissions it lists, then open
+`~/Applications/Jarvis.app` (or drag it to your Dock) and say "Hey Jarvis".
+
+> The `.venv/`, models, and voices are **not** committed (see `.gitignore`), so
+> the recipient must run `./install.sh` — you can't just copy the folder and run.
+
+### Manual setup
+
 Requires **Python 3.11** (the system 3.9 is too old for the ML stack) and Homebrew's `ffmpeg`.
 
 ```bash
