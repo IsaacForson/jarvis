@@ -1,0 +1,87 @@
+# Jarvis configuration. All Phase 0 knobs live here.
+
+audio:
+  sample_rate: 16000        # openWakeWord + Whisper both expect 16 kHz mono
+  channels: 1
+  blocksize: 1280           # 80 ms frames at 16 kHz (openWakeWord chunk size)
+
+wake:
+  model: hey_jarvis         # pretrained openWakeWord model, no training needed
+  threshold: 0.5            # detection score 0..1
+  inference_framework: onnx
+
+session:
+  # Once the wake word fires, Jarvis stays AWAKE and listens for back-to-back
+  # commands (no wake word between them) until you say a sleep phrase.
+  greeting_startup: "Hey, I'm up and around if you need me."
+  greeting_awake: "Hey, what's up?"
+  greeting_sleep: "Cool, catch you later."
+  # Extra sleep phrases beyond the built-ins ("go to sleep", "jarvis turn off",
+  # "stop listening", "goodbye", ...). Add your own here.
+  extra_sleep_phrases: []
+
+stt:
+  model: base.en            # faster-whisper model id (base.en = good latency on M2)
+  compute_type: int8        # int8 keeps it fast/light on CPU
+  device: cpu               # CTranslate2 on Apple Silicon runs on CPU
+  language: en
+  endpoint_silence_ms: 800  # silence that ends an utterance
+  max_utterance_s: 15       # hard cap so it never hangs listening
+
+tts:
+  engine: piper
+  # Download a voice first (see README), then point to it here:
+  voice_model: voices/en_US-amy-medium.onnx
+  length_scale: 1.0         # >1 slower, <1 faster
+
+brain:
+  use_ollama: true                        # deterministic fast path first, then the agent loop
+  # Using the already-installed qwen-coder-7b (supports tool-calling). For the
+  # best agent behavior, `ollama pull qwen2.5:7b-instruct` then set it here.
+  ollama_model: qwen-coder-7b:latest
+  ollama_host: http://localhost:11434
+  max_steps: 6                            # cap on agent tool-calling iterations
+  # --- latency ---
+  keep_alive: 30m                         # keep the model resident in memory
+  num_ctx: 4096                           # context window
+  num_predict: 256                        # cap reply length for snappy responses
+  temperature: 0.5                        # higher = warmer/chattier, lower = terse
+  # --- memory ---
+  memory_turns: 12                        # recent turns kept
+  persist_memory: true                    # remember across sleep and restart
+  memory_path: ~/.jarvis/memory.json      # where remembered turns are stored
+  # Spoken phrase -> exact macOS application name for `open -a`.
+  app_aliases:
+    "vs code": "Visual Studio Code"
+    "vscode": "Visual Studio Code"
+    "code": "Visual Studio Code"
+    "chrome": "Google Chrome"
+    "browser": "Safari"
+    "safari": "Safari"
+    "terminal": "Terminal"
+    "finder": "Finder"
+    "notes": "Notes"
+    "spotify": "Spotify"
+    "slack": "Slack"
+    "messages": "Messages"
+    "calendar": "Calendar"
+    "mail": "Mail"
+
+browser:
+  # Uses your real Google Chrome (channel: chrome) with a dedicated profile so
+  # logins persist and streaming/DRM works. Set channel: null to use Playwright's
+  # bundled Chromium instead (run `playwright install chromium` first).
+  channel: chrome
+  headless: false
+  profile_dir: ~/.jarvis/chrome-profile
+
+safety:
+  # Only destructive/irreversible tools are confirmed (run_shell + delete_path are
+  # also flagged risky in the registry). Add more tool names here to gate them.
+  confirm_tools:
+    - run_shell
+    - delete_path
+    - send_message
+    - submit_form
+  # Extra shell command patterns to refuse outright (beyond the built-in guards).
+  shell_denylist: []

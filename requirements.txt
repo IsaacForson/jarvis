@@ -1,0 +1,37 @@
+# Jarvis Phase 0 dependencies. Target: Python 3.11 on Apple Silicon.
+# Install into a venv:  python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+# Versions use compatible-release ranges so wheels resolve cleanly; bump as needed.
+
+# --- Wake word ---
+openwakeword~=0.6.0
+onnxruntime~=1.18           # inference backend for openWakeWord
+
+# --- Audio I/O ---
+sounddevice~=0.4.6          # bundles PortAudio in the wheel (no Homebrew dep)
+numpy~=1.26
+
+# --- Speech-to-text ---
+faster-whisper~=1.0         # CTranslate2 Whisper
+webrtcvad~=2.0.10           # endpoint detection
+setuptools>=68,<81          # webrtcvad imports pkg_resources, removed in setuptools 81
+
+# --- Text-to-speech ---
+piper-tts~=1.2              # fast local neural TTS
+
+# --- Keyboard / mouse ---
+pynput~=1.7.6
+
+# --- Menu-bar tray (macOS) ---
+rumps~=0.4.0
+
+# --- Config ---
+PyYAML~=6.0
+
+# --- Brain backend (local LLM via Ollama) ---
+ollama~=0.3.0              # Python client; requires the Ollama app/server + a pulled model
+
+# --- Browser subsystem ---
+playwright~=1.45           # drives a persistent Chrome profile; run `playwright install chromium`
+
+# --- Dev / test ---
+pytest~=8.2

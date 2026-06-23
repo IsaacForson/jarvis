@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual env
+.venv/
+venv/
+
+# Models / voices (downloaded, not committed)
+voices/*.onnx
+voices/*.onnx.json
+*.tflite
+*.gguf
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Runtime
+*.log
+.pytest_cache/
