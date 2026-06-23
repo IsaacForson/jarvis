@@ -168,6 +168,34 @@ Greetings and extra sleep phrases are configurable under `session:` in `config.y
 
 ---
 
+## Always-on (Siri-like) auto-start
+
+To have Jarvis start at login and stay running with no terminal — just say "Hey
+Jarvis" — install the macOS LaunchAgent:
+
+```bash
+./scripts/install_autostart.sh
+```
+
+This:
+
+- installs a LaunchAgent (`~/Library/LaunchAgents/com.isaacforson.jarvis.plist`)
+  that launches Jarvis at login and relaunches it if it crashes,
+- starts it immediately, and
+- builds a clickable `~/Applications/Jarvis.app` you can open any time.
+
+Quit it from the menu-bar **Quit** item (it won't relaunch until next login).
+Logs are written to `~/.jarvis/jarvis.out.log` and `jarvis.err.log`. Remove the
+whole thing with `./scripts/uninstall_autostart.sh`.
+
+> **Important — don't keep the project in `~/Desktop`, `~/Documents`, or
+> `~/Downloads`.** macOS protects those folders, and a background login process
+> can't read files inside them (the agent fails with "can't open input file").
+> Keep Jarvis somewhere like `~/Jarvis`. Also grant the permissions below, or the
+> background process can hear/see nothing.
+
+---
+
 ## Test
 
 ```bash

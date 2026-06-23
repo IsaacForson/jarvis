@@ -18,6 +18,8 @@ action/speech; it does NOT end the session.
 
 from __future__ import annotations
 
+import fcntl
+import sys
 import threading
 import traceback
 from pathlib import Path
@@ -207,5 +209,25 @@ class JarvisApp(rumps.App):
             self._say("I can't do that one yet. Right now I can open apps, open websites, and type.")
 
 
+def _acquire_single_instance_lock():
+    """Ensure only one Jarvis runs at a time.
+
+    The login auto-start and the clickable app could both try to launch Jarvis;
+    whichever starts second grabs no lock and exits quietly, so you never get two
+    copies fighting over the mic. The returned handle is kept for the process
+    lifetime (closing it releases the lock).
+    """
+    lock_dir = Path.home() / ".jarvis"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    handle = open(lock_dir / "jarvis.lock", "w")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("Jarvis is already running; exiting this duplicate.")
+        sys.exit(0)
+    return handle
+
+
 if __name__ == "__main__":
+    _lock = _acquire_single_instance_lock()
     JarvisApp().run()
