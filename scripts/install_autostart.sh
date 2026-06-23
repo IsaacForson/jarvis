@@ -51,43 +51,8 @@ cat > "$PLIST" <<PLIST_EOF
 </plist>
 PLIST_EOF
 
-echo "Building clickable app -> $APP"
-rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
-cat > "$APP/Contents/Info.plist" <<APP_PLIST_EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>CFBundleName</key>
-    <string>Jarvis</string>
-    <key>CFBundleDisplayName</key>
-    <string>Jarvis</string>
-    <key>CFBundleIdentifier</key>
-    <string>$LABEL.app</string>
-    <key>CFBundleVersion</key>
-    <string>1.0</string>
-    <key>CFBundlePackageType</key>
-    <string>APPL</string>
-    <key>CFBundleExecutable</key>
-    <string>Jarvis</string>
-    <key>LSUIElement</key>
-    <true/>
-</dict>
-</plist>
-APP_PLIST_EOF
-
-cat > "$APP/Contents/MacOS/Jarvis" <<APP_EXEC_EOF
-#!/bin/zsh
-# Start Jarvis if it isn't already running (the single-instance lock makes a
-# duplicate harmless either way). Prefers the LaunchAgent if installed.
-if launchctl print "gui/$UID_NUM/$LABEL" >/dev/null 2>&1; then
-  launchctl kickstart "gui/$UID_NUM/$LABEL"
-else
-  exec "$LAUNCHER"
-fi
-APP_EXEC_EOF
-chmod +x "$APP/Contents/MacOS/Jarvis"
+# Build the clickable app (with icon) via the shared builder.
+"$DIR/scripts/make_app.sh" "$HOME/Applications"
 
 echo "Loading the LaunchAgent..."
 launchctl bootout "gui/$UID_NUM/$LABEL" 2>/dev/null || true
